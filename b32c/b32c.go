@@ -25,6 +25,7 @@ var (
 	exit = os.Exit
 	F = fmt.Sprintf
 	pout = fmt.Print
+	args = os.Args[1:]
 )
 func perr(msg string) { fmt.Fprint(os.Stderr, msg) }
 func main() {
@@ -33,7 +34,6 @@ func main() {
 	encod := base32.NewEncoding(CrockfordLower)
 	
 	if filepath.Base(os.Args[0]) == "b32cd" { DECODE = true }
-	args := os.Args[1:]
 	for _, a := range args { switch a { case "-d", "d", "dec", "decode": DECODE = true } }
 	if DECODE {
 		de := base32.NewDecoder(encod, os.Stdin)

@@ -1,68 +1,66 @@
 /*
-history:
+HISTORY
 20/1212 v1
 */
-
 /*
-usage:
+USAGE
 get get-file-test
-
-GoFmt GoBuildNull GoBuild
+*/
+/*
+GoBuildNull
+GoBuild
 */
 
 package main
-
 import (
 	"fmt"
 	"io"
 	"os"
 )
-
 const (
 	NL = "\n"
 )
+var (
+	F = fmt.Sprintf
+	exit = os.Exit
+	args = os.Args[1:]
+)
 
-func log(msg string, args ...interface{}) {
-	if len(args) == 0 {
-		fmt.Fprint(os.Stderr, msg+NL)
-	} else {
-		fmt.Fprintf(os.Stderr, msg+NL, args...)
-	}
-}
+func perr(msg string) { fmt.Fprint(os.Stderr, msg+NL) }
 
 func main() {
 	var err error
 	var path string
 
-	if len(os.Args) == 2 {
-		path = os.Args[1]
+	if len(args) == 1 {
+		path = args[0]
 	} else {
-		log("usage: get path")
-		os.Exit(1)
+		perr("USAGE get path")
+		exit(1)
 	}
 
 	var f *os.File
 	f, err = os.Open(path)
-	if err != nil {
-		log("ERROR %v", err)
-		os.Exit(1)
+	if err!=nil {
+		perr("ERROR %v", err)
+		exit(1)
 	}
 	defer f.Close()
 
 	var s os.FileInfo
 	s, err = f.Stat()
-	if err != nil {
+	if err!=nil {
 		log("ERROR %v", err)
-		os.Exit(1)
+		exit(1)
 	}
 	if s.IsDir() {
 		log("ERROR %s is a directory", path)
-		os.Exit(1)
+		exit(1)
 	}
 
 	_, err = io.Copy(os.Stdout, f)
-	if err != nil {
+	if err!=nil {
 		log("ERROR %v", err)
-		os.Exit(1)
+		exit(1)
 	}
 }
