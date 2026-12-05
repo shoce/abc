@@ -308,6 +308,11 @@ func main() {
 		}
 	}
 	
+	if HostAddr=="" && len(args)>0 {
+		perr("ERROR arguments not supported for local run")
+		exit(1)
+	}
+	
 	if HostAddr!="" && len(args)==0 {
 		SshGatherHostInfo = true
 	}
