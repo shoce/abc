@@ -109,7 +109,7 @@ import (
 	"time"
 	ssh "golang.org/x/crypto/ssh"
 	proxy "golang.org/x/net/proxy"
-	unix "golang.org/x/sys/unix"
+	//unix "golang.org/x/sys/unix"
 )
 const (
 	N   = ""
@@ -333,12 +333,14 @@ func main() {
 		}
 		USER = u.Username
 		
+		/*
 		boottimetv, err := unix.SysctlTimeval("kern.boottime")
 		if err!=nil {
 			perr(F("ERROR SysctlTimeval kern.boottime  %v", err))
 			exit(1)
 		}
 		HostBootTime = boottimetv.Sec
+		*/
 		
 	} else {
 		
