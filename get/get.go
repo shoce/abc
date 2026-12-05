@@ -1,3 +1,4 @@
+// perr(
 /*
 HISTORY
 20/1212 v1
@@ -9,6 +10,7 @@ get get-file-test
 /*
 GoBuildNull
 GoBuild
+GoRun go.mod
 */
 
 package main
@@ -42,7 +44,7 @@ func main() {
 	var f *os.File
 	f, err = os.Open(path)
 	if err!=nil {
-		perr("ERROR %v", err)
+		perr(F("ERROR %v", err))
 		exit(1)
 	}
 	defer f.Close()
@@ -50,17 +52,17 @@ func main() {
 	var s os.FileInfo
 	s, err = f.Stat()
 	if err!=nil {
-		log("ERROR %v", err)
+		perr(F("ERROR %v", err))
 		exit(1)
 	}
 	if s.IsDir() {
-		log("ERROR %s is a directory", path)
+		perr(F("ERROR %s is a directory", path))
 		exit(1)
 	}
 
 	_, err = io.Copy(os.Stdout, f)
 	if err!=nil {
-		log("ERROR %v", err)
+		perr(F("ERROR %v", err))
 		exit(1)
 	}
 }
