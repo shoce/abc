@@ -1,5 +1,5 @@
 /*
-:951
+:951 :624
 ERROR stdin
 seps( CmdHistory :357 pout( :271 SshCancel :778
 User USER userkey bufio.Writer TrimSuffix logstatus
@@ -621,7 +621,7 @@ func run(cmd []string) (status string, err error) {
 	if readstdin {
 		var stdinbb []byte
 		perr(TermUnderline(F("host=%s user=%s hs --", HostAddr, USER) + TAB + strings.Join(cmd, TAB) + TAB + TermInverse("stdin:")))
-		stdinbb, err = ioutil.ReadAll(stdin)
+		stdinbb, err = ioutil.ReadAll(os.Stdin)
 		if err!=nil {
 			perr(F("ERROR stdin read %v", err))
 			return "", err
