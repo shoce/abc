@@ -26,51 +26,43 @@ import (
 	"regexp"
 	"strings"
 )
-
 const (
 	NL   = "\n"
 	SPAC = "    "
-
 	ScannerBufferSize = 1 << 20 //ae:>>
 )
-
 var (
 	PNAME string
 	SS    []string
 	RR    []*regexp.Regexp
-
 	RegexpMatch = false
 	InvertMatch = false
-
 	F = fmt.Sprintf
 	pout = fmt.Print
+	exit = os.Exit
+	args = os.Args[1:]
 )
-
-func argss() (args []string) {
-args = os.Args[1:]
-
-fd3 := os.NewFile(3, "fd3")
-if fd3 == nil { perr("ERROR NewFile <3>"); return; }
-defer fd3.Close()
-data, _ := io.ReadAll(fd3)
-if len(data)==0 { return; }
-if len(data)==1 && data[0]=='\n' { return; }
-
-// https://pkg.go.dev/strings#Split
-args = strings.Split(string(data), NL)
-// ae:<
-if len(args)>0 && args[len(args)-1]=="" { 
-args = args[:len(args)-1] 
+func argss() (aa []string) {
+	aa = args
+	fd3 := os.NewFile(3, "fd3")
+	if fd3 == nil { perr("ERROR NewFile <3>"); return; }
+	defer fd3.Close()
+	bb, _ := io.ReadAll(fd3)
+	if len(bb)==0 { return; }
+	if len(bb)==1 && bb[0]=='\n' { return; }
+	// https://pkg.go.dev/strings#Split
+	aa = strings.Split(string(bb), NL)
+	// ae:<
+	if len(aa)>0 && aa[len(aa)-1]=="" { aa = aa[:len(aa)-1] }
+	return
 }
-return
-
-}
-
+func perr(msg string) { fmt.Fprint(os.Stderr, msg+NL) }
 func main() {
+	var err error
+	var exitstatus int
 	PNAME = filepath.Base(os.Args[0])
 	SS = argss()
 	perr(F("DEBUG SS ([%s])", strings.Join(SS, "][")))
-
 	if len(SS) < 1 {
 		switch PNAME {
 		case "g":
@@ -86,30 +78,26 @@ func main() {
 			perr("USAGE gvr R" + NL +
 				SPAC + "R is a regexp")
 		}
-		os.Exit(1)
+		exit(1)
 	}
-
 	if PNAME == "gv" || PNAME == "gvr" {
 		InvertMatch = true
 	}
-
 	if PNAME == "gr" || PNAME == "gvr" {
 		RegexpMatch = true
 		for _, S := range SS {
 			R, err := regexp.Compile(S)
-			if err != nil {
+			if err!=nil {
 				perr(F("ERROR regular expression [%s] compile %v", S, err))
-				os.Exit(1)
+				exit(1)
 			}
 			RR = append(RR, R)
 		}
 	}
-
 	scanner := bufio.NewScanner(os.Stdin)
 	scanner.Buffer(nil, ScannerBufferSize)
-
 	var line string
-
+	exitstatus = 1
 	if RegexpMatch {
 		// https://pkg.go.dev/regexp#Regexp.MatchString
 		for scanner.Scan() {
@@ -117,16 +105,16 @@ func main() {
 			if InvertMatch {
 				match := false
 				for _, R := range RR {
-					if R.MatchString(line) {
-						match = true
-					}
+					if R.MatchString(line) { match = true }
 				}
-				if !match {
+				if ! match {
+					exitstatus = 0
 					pout(line+NL)
 				}
 			} else {
 				for _, R := range RR {
 					if R.MatchString(line) {
+						exitstatus = 0
 						pout(line+NL)
 						break
 					}
@@ -140,16 +128,16 @@ func main() {
 			if InvertMatch {
 				match := false
 				for _, S := range SS {
-					if strings.Contains(line, S) {
-						match = true
-					}
+					if strings.Contains(line, S) { match = true }
 				}
-				if !match {
+				if ! match {
+					exitstatus = 0
 					pout(line+NL)
 				}
 			} else {
 				for _, S := range SS {
 					if strings.Contains(line, S) {
+						exitstatus = 0
 						pout(line+NL)
 						break
 					}
@@ -157,12 +145,11 @@ func main() {
 			}
 		}
 	}
-
-	if err := scanner.Err(); err != nil {
+	err = scanner.Err()
+	if err!=nil {
 		perr(F("ERROR reading input %v", err))
-		os.Exit(1)
+		exit(1)
 	}
+	exit(exitstatus)
 }
-
-func perr(msg string) { fmt.Fprint(os.Stderr, msg+NL) }
 
