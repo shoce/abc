@@ -5,7 +5,7 @@ go 1.26.0
 require (
 	github.com/ipfs/go-cid v0.6.2
 	github.com/multiformats/go-multihash v0.3.0
-	golang.org/x/exp v0.0.0-20261204235906-32bfc6760be1
+	golang.org/x/exp v0.0.0-20261221221335-b60be12c2001
 )
 
 require (
@@ -16,7 +16,7 @@ require (
 	github.com/multiformats/go-multibase v0.3.0 // indirect
 	github.com/multiformats/go-varint v0.1.0 // indirect
 	github.com/spaolacci/murmur3 v1.1.0 // indirect
-	golang.org/x/crypto v0.60.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
+	golang.org/x/crypto v0.62.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
 	lukechampine.com/blake3 v1.5.3 // indirect
 )

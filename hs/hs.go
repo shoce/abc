@@ -128,7 +128,7 @@ const (
 
 type CmdHistoryRecord struct {
 	Timestamp time.Time
-	Cmds      string
+	Cmds string
 }
 var (
 	VERSION string
@@ -581,6 +581,7 @@ func run(cmd []string) (status string, err error) {
 			return "", nil
 			
 		case ":p":
+			// TODO read history from files
 			tnow := time.Now()
 			for _, ic := range CmdHistory {
 				pout(F("<%s>"+TAB+"<%s>ago"+TAB+"%s", fmttime(ic.Timestamp), fmtdur(tnow.Sub(ic.Timestamp)), ic.Cmds)+NL)

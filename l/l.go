@@ -12,6 +12,8 @@ ln l lt
 ln l ll
 ln l lr
 ln l lsr
+ln l lst
+ln l lts
 ln l llr
 ln l lq
 ln l lsq
@@ -65,7 +67,7 @@ var (
 	exit = os.Exit
 )
 func perr(msg string) (int, error) {
-	if strings.HasPrefix(msg, "DEBUG ") && !DEBUG { return 0, nil }
+	if strings.HasPrefix(msg, "DEBUG") && ! DEBUG { return 0, nil }
 	return fmt.Fprint(os.Stderr, msg)
 }
 
@@ -285,9 +287,19 @@ func main() {
 		ShowSymlink = true
 		ShowSize = true
 		Sort = SortSize
+	case "lst":
+		ShowSymlink = true
+		ShowSize = true
+		ShowTime = true
+		Sort = SortTime
 	case "lt":
 		ShowTime = true
 		Sort = SortTime
+	case "lts":
+		ShowSymlink = true
+		ShowSize = true
+		ShowTime = true
+		Sort = SortSize
 	case "lr":
 		Recursive = true
 	case "ll":
@@ -376,7 +388,7 @@ func main() {
 	perr(F("DEBUG n <%d> args %#v", n, args)+NL)
 	
 	var paths []string
-	if n<=len(args) { paths = args[n:] }
+	if n <= len(args) { paths = args[n:] }
 	perr(F("DEBUG paths %#v", paths)+NL)
 	if len(paths)==0 { paths = append(paths, "./") }
 	var errerr error
@@ -404,16 +416,8 @@ func TermUnderline(s string) string {
 }
 
 func fmttime(t time.Time) (ts string) {
-	ts = F(
-		"%d:%02d%02d:%02d%02d",
-		t.Year()%1000, t.Month(), t.Day(), t.Hour(), t.Minute(),
-	)
-	// https://pkg.go.dev/time#Time.Zone
-	if _, tzoffset := t.Zone(); tzoffset == 0 {
-		ts += "+"
-	} else {
-		ts += "-"
-	}
+	ts = F("%d:%02d%02d:%02d%02d", t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute())
+	if _, tzoffset := t.Zone(); tzoffset==0 { ts += "+" } else { ts += "-" }
 	return
 }
 

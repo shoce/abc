@@ -1,24 +1,18 @@
+
 # https://docs.github.com/en/actions/learn-github-actions/contexts
-
 name: "release"
-
 permissions:
   contents: "write"
-
 on:
   push:
     branches:
       - "main"
-
 jobs:
 
   build-push-ubuntu-24-04-amd64:
-
     runs-on: "ubuntu-24.04"
     steps:
-
       - uses: "shoce/action-version@v1"
-
       - name: "buildos"
         run: |
           BUILD_OS="ubuntu.24.04"
@@ -27,15 +21,12 @@ jobs:
           echo "BUILD_OS=$BUILD_OS" >>$GITHUB_ENV
           echo "BUILD_ARCH=$BUILD_ARCH" >>$GITHUB_ENV
           echo "VERSION=$VERSION" >>$GITHUB_ENV
-
       - uses: "shoce/action-checkout@v1"
-
       # https://github.com/actions/setup-go/
       - uses: "actions/setup-go@v6"
         with:
           # https://go.dev/dl/
           go-version: "1.27"
-
       - name: "go build"
         run: |
           terminv=$'\e[7m' #ae:]
@@ -54,9 +45,11 @@ jobs:
           ln l ls
           ln l lt
           ln l ll
+          ln l llr
           ln l lr
           ln l lsr
-          ln l llr
+          ln l lst
+          ln l lts
           ln l lq
           ln l lsq
           ln put append
@@ -73,7 +66,6 @@ jobs:
           tar -c --numeric-owner --group=:0 --owner=:0 -z -f "${{github.event.repository.name}}.tar.gz" *
           echo $termund"/tmp/${{github.event.repository.name}}/"$termund0
           ls -l -a
-
       - name: "release notes"
         run: |
           {
@@ -96,14 +88,12 @@ jobs:
           go version
           echo '```'
           } >"/tmp/${{github.event.repository.name}}/release.notes..text"
-
       - name: "gh release"
         shell: "bash"
         env:
           GH_TOKEN: ${{github.token}}
         run: |
           gh release create ${{env.VERSION}} "/tmp/${{github.event.repository.name}}/${{github.event.repository.name}}.tar.gz" --notes-file "/tmp/${{github.event.repository.name}}/release.notes..text"
-
       - name: "gh release clean"
         shell: "bash"
         env:
@@ -115,14 +105,10 @@ jobs:
             gh release delete "$tag" -y || true
           done
 
-
   build-push-ubuntu-24-04-arm64:
-
     runs-on: "ubuntu-24.04-arm"
     steps:
-
       - uses: "shoce/action-version@v1"
-
       - name: "buildos"
         run: |
           BUILD_OS="ubuntu.24.04"
@@ -131,15 +117,12 @@ jobs:
           echo "BUILD_OS=$BUILD_OS" >>$GITHUB_ENV
           echo "BUILD_ARCH=$BUILD_ARCH" >>$GITHUB_ENV
           echo "VERSION=$VERSION" >>$GITHUB_ENV
-
       - uses: "shoce/action-checkout@v1"
-
       # https://github.com/actions/setup-go/
       - uses: "actions/setup-go@v6"
         with:
           # https://go.dev/dl/
           go-version: "1.27"
-
       - name: "go build"
         run: |
           terminv=$'\e[7m' #ae:]
@@ -158,9 +141,11 @@ jobs:
           ln l ls
           ln l lt
           ln l ll
+          ln l llr
           ln l lr
           ln l lsr
-          ln l llr
+          ln l lst
+          ln l lts
           ln l lq
           ln l lsq
           ln put append
@@ -176,7 +161,6 @@ jobs:
           tar -c --numeric-owner --group=:0 --owner=:0 -z -f "${{github.event.repository.name}}.tar.gz" *
           echo $termund"/tmp/${{github.event.repository.name}}/"$termund0
           ls -l -a
-
       - name: "release notes"
         run: |
           {
@@ -199,14 +183,12 @@ jobs:
           go version
           echo '```'
           } >"/tmp/${{github.event.repository.name}}/release.notes..text"
-
       - name: "gh release"
         shell: "bash"
         env:
           GH_TOKEN: ${{github.token}}
         run: |
           gh release create ${{env.VERSION}} "/tmp/${{github.event.repository.name}}/${{github.event.repository.name}}.tar.gz" --notes-file "/tmp/${{github.event.repository.name}}/release.notes..text"
-
       - name: "gh release clean"
         shell: "bash"
         env:
@@ -217,6 +199,5 @@ jobs:
           ) ; do
             gh release delete "$tag" -y || true
           done
-
 
 
