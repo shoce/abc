@@ -28,12 +28,13 @@ var (
 	
 	F = fmt.Sprintf
 	pout = fmt.Print
+	exit = os.Exit
 )
 
 func main() {
 	if len(os.Args) == 2 && os.Args[1] == "version" {
 		pout(VERSION+NL)
-		os.Exit(0)
+		exit(0)
 	}
 	if os.Getenv("DEBUG") != "" {
 		VERBOSE = true
@@ -55,7 +56,7 @@ func main() {
 	}
 	if len(os.Args) < 2 || cmdbegin == 0 || cmdbegin > len(os.Args)-1 {
 		perr("USAGE envset name1=value1 name2=value2 ... -- command [args]")
-		os.Exit(1)
+		exit(1)
 	}
 	
 	Vars := os.Args[1:cmdbegin-1]
@@ -75,12 +76,19 @@ func main() {
 		perr(F("VERBOSE [%s]", vs))
 		Command.Env = append(Command.Env, vs)
 	}
+	// https://pkg.go.dev/exec#Command
 	err = Command.Run()
 	os.Stderr.Sync()
 	os.Stdout.Sync()
-	if err != nil {
+	if err!=nil {
+		if err, ok := err.(*exec.ExitError); ok {
+			e := err.ExitCode()
+			exit(e)
+		}
 		perr(F("ERROR [%s] %v", Command, err)) 
+		exit(1)
 	}
+	exit(0)
 	
 }
 
@@ -97,4 +105,5 @@ func AtonListString(ss []string) string {
         }
         return strings.Join(aa, " ")
 }
+
 
